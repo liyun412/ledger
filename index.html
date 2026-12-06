@@ -163,7 +163,7 @@ input{font:inherit;color:inherit}
 .cat.on .ico{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--text)}
 .cat.on .nm{color:var(--text);font-weight:600}
 .meta{display:flex;gap:8px;padding:12px 16px 6px}
-.note{flex:1;min-width:0;height:42px;border:0;background:var(--soft);border-radius:12px;padding:0 14px;font-size:14px;outline:none;transition:background .16s}
+.note{flex:1;min-width:0;height:42px;border:0;background:var(--soft);border-radius:12px;padding:0 14px;font-size:16px;outline:none;transition:background .16s}
 .note::placeholder{color:var(--muted)}
 .note:focus{background:var(--soft2);outline:none;box-shadow:inset 0 0 0 1.5px var(--muted2)}
 .date-chip{position:relative;display:flex;align-items:center;gap:5px;height:42px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;flex:0 0 auto;transition:background .16s}
@@ -200,6 +200,49 @@ input{font:inherit;color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-color-scheme: dark){.toast{background:#f4f4f5;color:#111114}}
 
+/* ---------- 搜索 / 筛选 ---------- */
+.hd-actions{display:flex;align-items:center;gap:2px}
+.icon-btn.on{color:var(--text);background:var(--soft)}
+.searchpane{margin-top:12px}
+.searchrow{display:flex;align-items:center;gap:8px}
+.searchbox{flex:1;display:flex;align-items:center;gap:8px;height:42px;background:var(--card);border-radius:12px;padding:0 12px;box-shadow:var(--shadow)}
+.searchbox svg{width:16px;height:16px;color:var(--muted);flex:0 0 auto}
+.searchbox input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:16px;height:100%}
+.searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search-clear{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--muted2);display:grid;place-items:center;font-size:15px;line-height:1;flex:0 0 auto}
+.search-cancel{flex:0 0 auto;font-size:14px;color:var(--muted2);padding:8px 0 8px 2px}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chip{height:30px;padding:0 14px;border-radius:99px;background:var(--card);font-size:13px;font-weight:500;color:var(--muted2);box-shadow:0 1px 2px rgba(24,24,27,.04);transition:background .15s,color .15s}
+.chip.on{background:var(--accent);color:var(--accent-fg)}
+.result-line{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 2px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result-line span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 预算 ---------- */
+.budget{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.budget-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.budget-top b{color:var(--text);font-weight:600;font-size:13px}
+.budget-top .over{color:var(--danger);font-weight:600}
+.budget .bar{margin-top:9px}
+.budget.over .bar i{background:var(--danger)}
+
+/* ---------- 近 6 个月趋势 ---------- */
+.trend-card{margin-top:14px}
+.trend{display:flex;gap:6px;height:132px;margin-top:16px}
+.trend-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:4px 0 0;background:none;border:0;border-radius:10px;transition:background .12s}
+.trend-col:active{background:var(--soft)}
+.trend-col .tb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.trend-col .trend-bar{width:100%;max-width:30px;min-height:3px;border-radius:7px;background:var(--text);opacity:.85;transition:height .35s cubic-bezier(.2,.7,0,1)}
+.trend-col span{font-size:11px;color:var(--muted);white-space:nowrap}
+.trend-col.on .trend-bar{opacity:1}
+.trend-col.on span{color:var(--text);font-weight:600}
+
+/* ---------- 预算设置弹窗 ---------- */
+.money-input{display:flex;align-items:center;gap:6px;height:52px;padding:0 14px;margin:2px 0 16px;border-radius:12px;background:var(--soft)}
+.money-input span{font-size:20px;font-weight:600;color:var(--muted2)}
+.money-input input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.cf-btns .primary{background:var(--accent);color:var(--accent-fg)}
+.cf-link{display:block;margin:14px auto 0;font-size:13px;color:var(--muted);text-align:center}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
@@ -223,9 +266,14 @@ input{font:inherit;color:inherit}
 <div class="app">
   <header class="hd">
     <h1>小账本</h1>
-    <button class="icon-btn" id="moreBtn" type="button" aria-label="更多">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-    </button>
+    <div class="hd-actions">
+      <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+      <button class="icon-btn" id="moreBtn" type="button" aria-label="更多">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
   </header>
 
   <div class="monthbar">
@@ -247,6 +295,28 @@ input{font:inherit;color:inherit}
           <div><span class="lab">收入</span><span class="mid income" id="sumIncome">¥0.00</span></div>
           <div><span class="lab">结余</span><span class="mid" id="sumBalance">¥0.00</span></div>
         </div>
+        <div class="budget" id="budgetBox" hidden>
+          <div class="budget-top">
+            <span>月预算 <b id="budgetVal">¥0.00</b></span>
+            <span id="budgetRest">剩余 ¥0.00</span>
+          </div>
+          <div class="bar"><i id="budgetBar" style="width:0%"></i></div>
+        </div>
+      </div>
+      <div class="searchpane" id="searchPane" hidden>
+        <div class="searchrow">
+          <div class="searchbox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索备注、分类或金额" autocomplete="off" enterkeyhint="search">
+            <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>×</button>
+          </div>
+          <button class="search-cancel" id="searchCancel" type="button">取消</button>
+        </div>
+        <div class="chips" id="filterChips">
+          <button class="chip on" data-f="all" type="button">全部</button>
+          <button class="chip" data-f="expense" type="button">支出</button>
+          <button class="chip" data-f="income" type="button">收入</button>
+        </div>
       </div>
       <div id="recordList"></div>
     </section>
@@ -262,6 +332,13 @@ input{font:inherit;color:inherit}
           <span class="st-count" id="statCount">共 0 笔</span>
         </div>
         <div id="statList"></div>
+      </div>
+      <div class="card trend-card">
+        <div class="st-top">
+          <span class="lab">近 6 个月支出</span>
+          <span class="st-count" id="trendTotal"></span>
+        </div>
+        <div class="trend" id="trend"></div>
       </div>
     </section>
   </main>
@@ -341,6 +418,7 @@ input{font:inherit;color:inherit}
     <span></span>
   </div>
   <div class="more-list">
+    <button class="more-item" id="budgetBtn" type="button"><span>月度预算</span><em id="budgetMore">未设置</em></button>
     <button class="more-item" id="exportBtn" type="button"><span>导出 CSV</span><em>Excel 可打开</em></button>
     <button class="more-item" id="backupBtn" type="button"><span>导出备份</span><em>JSON · 可恢复</em></button>
     <button class="more-item" id="importBtn" type="button"><span>导入备份</span><em>合并记录</em></button>
@@ -360,6 +438,18 @@ input{font:inherit;color:inherit}
   </div>
 </div>
 
+<div class="confirm" id="budgetDlg" hidden>
+  <div class="cf-card" role="dialog" aria-modal="true" aria-labelledby="budgetTitle">
+    <p id="budgetTitle">设置月预算</p>
+    <div class="money-input"><span>¥</span><input id="budgetInput" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="cf-btns">
+      <button data-b="cancel" type="button">取消</button>
+      <button data-b="save" class="primary" type="button">保存</button>
+    </div>
+    <button class="cf-link" id="budgetClear" type="button" hidden>清除预算</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -372,6 +462,8 @@ input{font:inherit;color:inherit}
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   var TYPES = { expense: '支出', income: '收入' };
   var STORE_KEY = 'mini-ledger.v1';
+  var BUDGET_KEY = 'mini-ledger.budget.v1';
+  var LAST_KEY = 'mini-ledger.last.v1';
 
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -474,6 +566,30 @@ input{font:inherit;color:inherit}
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
     catch (e) { toast('本地存储失败，可能空间不足'); }
   }
+  function loadBudget() {
+    try {
+      var v = parseInt(localStorage.getItem(BUDGET_KEY), 10);
+      return isFinite(v) && v > 0 ? v : 0;
+    } catch (e) { return 0; }
+  }
+  function saveBudget() {
+    try {
+      if (budget > 0) localStorage.setItem(BUDGET_KEY, String(budget));
+      else localStorage.removeItem(BUDGET_KEY);
+    } catch (e) {}
+  }
+  function loadLast() {
+    try {
+      var j = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+      if (j && CATS[j.type] && CATS[j.type].some(function (c) { return c.k === j.cat; })) {
+        return { type: j.type, cat: j.cat };
+      }
+    } catch (e) {}
+    return { type: 'expense', cat: 'food' };
+  }
+  function saveLast(type, cat) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ type: type, cat: cat })); } catch (e) {}
+  }
 
   var data = load();
   var month = monthOf(todayISO());
@@ -482,6 +598,10 @@ input{font:inherit;color:inherit}
   var sheet = null;
   var toastTimer = null;
   var confirmResolve = null;
+  var budget = loadBudget();
+  var searchOpen = false;
+  var query = '';
+  var filterType = 'all';
 
   /* ================= 渲染 ================= */
   function renderMonth() {
@@ -494,11 +614,9 @@ input{font:inherit;color:inherit}
   }
 
   function renderRecords() {
-    var rows = monthRecords().slice().sort(function (a, b) {
-      return a.date === b.date ? b.ts - a.ts : (a.date < b.date ? 1 : -1);
-    });
+    var monthRows = monthRecords();
     var exp = 0, inc = 0;
-    rows.forEach(function (r) { if (r.type === 'expense') exp += r.amount; else inc += r.amount; });
+    monthRows.forEach(function (r) { if (r.type === 'expense') exp += r.amount; else inc += r.amount; });
     $('#sumExpense').textContent = money(exp);
     $('#sumIncome').textContent = money(inc);
     var bal = inc - exp;
@@ -506,28 +624,59 @@ input{font:inherit;color:inherit}
     balEl.textContent = money(bal);
     balEl.classList.toggle('neg', bal < 0);
 
+    var q = query.trim().toLowerCase();
+    var searching = searchOpen && q !== '';
+    var filtering = searchOpen && (q !== '' || filterType !== 'all');
+    var sortFn = function (a, b) {
+      return a.date === b.date ? b.ts - a.ts : (a.date < b.date ? 1 : -1);
+    };
+    var rows = (searching ? data.slice() : monthRows.slice()).sort(sortFn);
+    var shown = rows;
+    if (filtering) {
+      shown = rows.filter(function (r) {
+        if (filterType !== 'all' && r.type !== filterType) return false;
+        if (!q) return true;
+        var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他' };
+        var hay = (c.n + ' ' + (r.note || '') + ' ' + (r.amount / 100).toFixed(2) + ' ' + money(r.amount)).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+
     var list = $('#recordList');
     if (!rows.length) {
       var msg = data.length ? '这个月还没有记录' : '还没有记录<br>点下面的 + 记第一笔';
       list.innerHTML = '<div class="empty"><div class="e">🧾</div><p>' + msg + '</p></div>';
       return;
     }
+    if (!shown.length) {
+      list.innerHTML = '<div class="empty"><div class="e">🔍</div><p>没有找到符合条件的记录</p></div>';
+      return;
+    }
 
     var daySum = {};
-    rows.forEach(function (r) {
+    shown.forEach(function (r) {
       var d = daySum[r.date] || (daySum[r.date] = { e: 0, i: 0 });
       if (r.type === 'expense') d.e += r.amount; else d.i += r.amount;
     });
 
-    var html = '', cur = '';
-    rows.forEach(function (r) {
+    var html = '';
+    if (filtering) {
+      var se = 0, si = 0;
+      shown.forEach(function (r) { if (r.type === 'expense') se += r.amount; else si += r.amount; });
+      var bits = [shown.length + ' 笔'];
+      if (se) bits.push('支出 ' + money(se));
+      if (si) bits.push('收入 ' + money(si));
+      html += '<div class="result-line"><span>' + (searching ? '全部月份' : '筛选结果') + '</span><span>' + bits.join(' · ') + '</span></div>';
+    }
+    var cur = '';
+    shown.forEach(function (r) {
       if (r.date !== cur) {
         if (cur) html += '</div></div>';
         cur = r.date;
-        var d = daySum[cur], bits = [];
-        if (d.e) bits.push('支出 ' + money(d.e));
-        if (d.i) bits.push('收入 ' + money(d.i));
-        html += '<div class="group"><div class="gh"><span class="d">' + fmtDate(cur) + '</span><span>' + bits.join(' · ') + '</span></div><div class="rows">';
+        var d = daySum[cur], sums = [];
+        if (d.e) sums.push('支出 ' + money(d.e));
+        if (d.i) sums.push('收入 ' + money(d.i));
+        html += '<div class="group"><div class="gh"><span class="d">' + fmtDate(cur) + '</span><span>' + sums.join(' · ') + '</span></div><div class="rows">';
       }
       var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他', e: '✨' };
       html += '<button class="row" type="button" data-id="' + r.id + '">'
@@ -538,6 +687,46 @@ input{font:inherit;color:inherit}
     });
     html += '</div></div>';
     list.innerHTML = html;
+  }
+
+  function renderBudget() {
+    var box = $('#budgetBox');
+    var moreVal = $('#budgetMore');
+    if (moreVal) moreVal.textContent = budget > 0 ? money(budget) : '未设置';
+    if (!budget) { box.hidden = true; return; }
+    var exp = 0;
+    monthRecords().forEach(function (r) { if (r.type === 'expense') exp += r.amount; });
+    var rest = budget - exp;
+    $('#budgetVal').textContent = money(budget);
+    var restEl = $('#budgetRest');
+    restEl.textContent = rest >= 0 ? '剩余 ' + money(rest) : '超支 ' + money(-rest);
+    restEl.classList.toggle('over', rest < 0);
+    box.classList.toggle('over', rest < 0);
+    $('#budgetBar').style.width = (Math.min(100, exp / budget * 100) || 0).toFixed(1) + '%';
+    box.hidden = false;
+  }
+
+  function renderTrend() {
+    var months = [];
+    for (var i = 5; i >= 0; i--) {
+      var ym = shiftMonth(month, -i);
+      var sum = 0;
+      data.forEach(function (r) {
+        if (r.type === 'expense' && monthOf(r.date) === ym) sum += r.amount;
+      });
+      months.push({ ym: ym, sum: sum });
+    }
+    var max = 0, total = 0;
+    months.forEach(function (m) { if (m.sum > max) max = m.sum; total += m.sum; });
+    $('#trendTotal').textContent = total ? '共 ' + money(total) : '';
+    $('#trend').innerHTML = months.map(function (m) {
+      var pct = max > 0 ? Math.max(3, m.sum / max * 100) : 3;
+      var on = m.ym === month;
+      return '<button class="trend-col' + (on ? ' on' : '') + '" type="button" data-m="' + m.ym + '" aria-label="' + fmtMonth(m.ym) + '，支出 ' + money(m.sum) + '">'
+        + '<span class="tb"><i class="trend-bar" style="height:' + pct.toFixed(1) + '%"></i></span>'
+        + '<span>' + Number(m.ym.slice(5)) + '月</span>'
+        + '</button>';
+    }).join('');
   }
 
   function renderStats() {
@@ -579,7 +768,9 @@ input{font:inherit;color:inherit}
   function renderAll() {
     renderMonth();
     renderRecords();
+    renderBudget();
     renderStats();
+    renderTrend();
   }
 
   /* ================= 记账面板 ================= */
@@ -590,7 +781,8 @@ input{font:inherit;color:inherit}
       var cat = cats.some(function (c) { return c.k === rec.cat; }) ? rec.cat : cats[0].k;
       sheet = { mode: 'edit', id: rec.id, type: type, cat: cat, amount: centsToInput(rec.amount), note: rec.note || '', date: rec.date };
     } else {
-      sheet = { mode: 'add', id: null, type: 'expense', cat: 'food', amount: '', note: '', date: todayISO() };
+      var last = loadLast();
+      sheet = { mode: 'add', id: null, type: last.type, cat: last.cat, amount: '', note: '', date: todayISO() };
     }
     $('#deleteBtn').hidden = sheet.mode === 'add';
     $('#saveBtn').textContent = sheet.mode === 'add' ? '保存' : '保存修改';
@@ -697,6 +889,7 @@ input{font:inherit;color:inherit}
       toast('已记一笔');
     }
     persist();
+    saveLast(sheet.type, sheet.cat);
     month = monthOf(date);
     closeOverlay($('#addSheet'));
     renderAll();
@@ -754,6 +947,57 @@ input{font:inherit;color:inherit}
     el.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1700);
+  }
+
+  /* ================= 预算设置 ================= */
+  function openBudget() {
+    closeOverlay($('#moreSheet'));
+    var dlg = $('#budgetDlg');
+    $('#budgetInput').value = budget > 0 ? (budget / 100).toFixed(2).replace(/\.00$/, '') : '';
+    $('#budgetClear').hidden = !budget;
+    dlg.hidden = false;
+    requestAnimationFrame(function () { dlg.classList.add('on'); });
+    setTimeout(function () { $('#budgetInput').focus(); }, 220);
+  }
+  function closeBudget() {
+    var dlg = $('#budgetDlg');
+    dlg.classList.remove('on');
+    setTimeout(function () { dlg.hidden = true; }, 180);
+  }
+  function applyBudget() {
+    var raw = $('#budgetInput').value.replace(/[^\d.]/g, '');
+    var v = parseFloat(raw);
+    budget = isFinite(v) && v > 0 ? Math.round(v * 100) : 0;
+    saveBudget();
+    closeBudget();
+    renderAll();
+    toast(budget ? '月预算已设置' : '已清除预算');
+  }
+  function clearBudget() {
+    budget = 0;
+    saveBudget();
+    closeBudget();
+    renderAll();
+    toast('已清除预算');
+  }
+
+  /* ================= 搜索 / 筛选 ================= */
+  function setSearch(on) {
+    if (on && currentView !== 'records') setView('records');
+    searchOpen = on;
+    $('#searchPane').hidden = !on;
+    $('#searchBtn').classList.toggle('on', on);
+    if (on) {
+      renderRecords();
+      setTimeout(function () { $('#searchInput').focus(); }, 80);
+    } else {
+      query = '';
+      filterType = 'all';
+      $('#searchInput').value = '';
+      $('#searchClear').hidden = true;
+      $$('#filterChips button').forEach(function (b) { b.classList.toggle('on', b.dataset.f === 'all'); });
+      renderRecords();
+    }
   }
 
   /* ================= 导出 / 备份 / 清空 ================= */
@@ -849,6 +1093,46 @@ input{font:inherit;color:inherit}
   });
   $('#clearBtn').addEventListener('click', onClear);
 
+  /* ---------- 搜索 / 筛选 ---------- */
+  $('#searchBtn').addEventListener('click', function () { setSearch(!searchOpen); });
+  $('#searchCancel').addEventListener('click', function () { setSearch(false); });
+  $('#searchInput').addEventListener('input', function (e) {
+    query = e.target.value;
+    $('#searchClear').hidden = !query;
+    renderRecords();
+  });
+  $('#searchClear').addEventListener('click', function () {
+    $('#searchInput').value = '';
+    query = '';
+    $('#searchClear').hidden = true;
+    $('#searchInput').focus();
+    renderRecords();
+  });
+  $('#filterChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-f]');
+    if (!b) return;
+    filterType = b.dataset.f;
+    $$('#filterChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderRecords();
+  });
+
+  /* ---------- 预算 ---------- */
+  $('#budgetBtn').addEventListener('click', openBudget);
+  $('#budgetDlg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-b]');
+    if (b) { if (b.dataset.b === 'save') applyBudget(); else closeBudget(); return; }
+    if (e.target === $('#budgetDlg')) closeBudget();
+  });
+  $('#budgetClear').addEventListener('click', clearBudget);
+
+  /* ---------- 趋势图：点柱子切到对应月份 ---------- */
+  $('#trend').addEventListener('click', function (e) {
+    var col = e.target.closest('.trend-col');
+    if (!col) return;
+    month = col.dataset.m;
+    renderAll();
+  });
+
   $('#scrim').addEventListener('click', function () {
     var open = document.querySelector('.sheet.on');
     if (open) closeOverlay(open);
@@ -905,15 +1189,17 @@ input{font:inherit;color:inherit}
     renderStats();
   });
 
+  function setView(view) {
+    currentView = view;
+    $$('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); });
+    $('#viewRecords').hidden = view !== 'records';
+    $('#viewStats').hidden = view !== 'stats';
+    window.scrollTo(0, 0);
+    renderAll();
+  }
+
   $$('.tab').forEach(function (b) {
-    b.addEventListener('click', function () {
-      currentView = b.dataset.view;
-      $$('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      $('#viewRecords').hidden = currentView !== 'records';
-      $('#viewStats').hidden = currentView !== 'stats';
-      window.scrollTo(0, 0);
-      renderAll();
-    });
+    b.addEventListener('click', function () { setView(b.dataset.view); });
   });
 
   $('#prevMonth').addEventListener('click', function () {
@@ -937,6 +1223,16 @@ input{font:inherit;color:inherit}
     if (!$('#confirm').hidden) {
       if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }
       else if (e.key === 'Enter') { e.preventDefault(); closeConfirm(true); }
+      return;
+    }
+    if (!$('#budgetDlg').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeBudget(); }
+      else if (e.key === 'Enter') { e.preventDefault(); applyBudget(); }
+      return;
+    }
+    if (searchOpen && e.key === 'Escape' && !document.querySelector('.sheet.on')) {
+      e.preventDefault();
+      setSearch(false);
       return;
     }
     if (!$('#addSheet').classList.contains('on')) return;
