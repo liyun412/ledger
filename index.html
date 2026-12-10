@@ -645,14 +645,16 @@ input{font:inherit;color:inherit}
 
   function renderRecords() {
     var monthRows = monthRecords();
-    var exp = 0, inc = 0;
+    var exp = 0, inc = 0, saveNet = 0;
     monthRows.forEach(function (r) {
       if (r.type === 'expense') exp += r.amount;
       else if (r.type === 'income') inc += r.amount;
+      else if (r.type === 'save') saveNet += (r.dir === 'out' ? -r.amount : r.amount);
     });
     $('#sumExpense').textContent = money(exp);
     $('#sumIncome').textContent = money(inc);
-    var bal = inc - exp;
+    // 存钱罐单独统计：存进去的钱从结余里拿出来，取出再加回
+    var bal = inc - exp - saveNet;
     var balEl = $('#sumBalance');
     balEl.textContent = money(bal);
     balEl.classList.toggle('neg', bal < 0);
@@ -827,7 +829,7 @@ input{font:inherit;color:inherit}
       net += (r.dir === 'out' ? -r.amount : r.amount);
     });
     $('#savingsTotal').textContent = money(net);
-    $('#savingsSub').textContent = has ? '累计已存' : '还没开始存';
+    $('#savingsSub').textContent = has ? '累计已存 · 不计入结余' : '还没开始存';
   }
 
   function renderAll() {
