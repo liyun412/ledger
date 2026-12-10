@@ -18,7 +18,7 @@
 :root{
   --bg:#f4f4f5; --card:#ffffff; --text:#18181b; --muted:#a1a1aa; --muted2:#71717a;
   --line:#f1f1f3; --soft:#f5f5f6; --soft2:#e8e8ea; --seg:#ececee;
-  --accent:#18181b; --accent-fg:#ffffff; --income:#0f9d6e; --danger:#e5484d;
+  --accent:#18181b; --accent-fg:#ffffff; --income:#0f9d6e; --danger:#e5484d; --saving:#b45309;
   --radius:20px; --ph:#d4d4d8;
   --shadow:0 1px 2px rgba(24,24,27,.04),0 10px 30px -22px rgba(24,24,27,.28);
 }
@@ -26,7 +26,7 @@
   :root{
     --bg:#0c0c0e; --card:#17171a; --text:#f4f4f5; --muted:#7b7b84; --muted2:#a1a1aa;
     --line:#232327; --soft:#1f1f23; --soft2:#2b2b31; --seg:#232327;
-    --accent:#f4f4f5; --accent-fg:#111114; --income:#34d399; --danger:#ff6b6b;
+    --accent:#f4f4f5; --accent-fg:#111114; --income:#34d399; --danger:#ff6b6b; --saving:#fbbf24;
     --ph:#3f3f46;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -22px rgba(0,0,0,.8);
   }
@@ -243,6 +243,20 @@ input{font:inherit;color:inherit}
 .cf-btns .primary{background:var(--accent);color:var(--accent-fg)}
 .cf-link{display:block;margin:14px auto 0;font-size:13px;color:var(--muted);text-align:center}
 
+/* ---------- 存钱罐 ---------- */
+.savings{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 16px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);text-align:left;transition:background .12s}
+.savings:active{background:var(--soft)}
+.savings-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;line-height:1}
+.savings-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.savings-txt b{font-size:15px;font-weight:500;line-height:1.3}
+.savings-txt em{font-style:normal;font-size:12px;color:var(--muted)}
+.savings-amt{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--saving);white-space:nowrap}
+.savings-plus{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--muted2);display:grid;place-items:center}
+.amt.sav{color:var(--saving)}
+.save-dir{display:flex;gap:6px;padding:0 20px 10px}
+.save-dir button{height:30px;padding:0 14px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:500;color:var(--muted2);transition:background .15s,color .15s}
+.save-dir button.on{background:var(--accent);color:var(--accent-fg)}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
@@ -303,6 +317,14 @@ input{font:inherit;color:inherit}
           <div class="bar"><i id="budgetBar" style="width:0%"></i></div>
         </div>
       </div>
+      <button class="savings" id="savingsCard" type="button" aria-label="存钱罐，记录存钱">
+        <span class="savings-ico">🐷</span>
+        <span class="savings-txt"><b>存钱罐</b><em id="savingsSub">还没开始存</em></span>
+        <span class="savings-amt" id="savingsTotal">¥0.00</span>
+        <span class="savings-plus">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+      </button>
       <div class="searchpane" id="searchPane" hidden>
         <div class="searchrow">
           <div class="searchbox">
@@ -316,6 +338,7 @@ input{font:inherit;color:inherit}
           <button class="chip on" data-f="all" type="button">全部</button>
           <button class="chip" data-f="expense" type="button">支出</button>
           <button class="chip" data-f="income" type="button">收入</button>
+          <button class="chip" data-f="save" type="button">存钱</button>
         </div>
       </div>
       <div id="recordList"></div>
@@ -371,6 +394,7 @@ input{font:inherit;color:inherit}
     <div class="seg" id="typeSeg">
       <button data-t="expense" class="on" type="button">支出</button>
       <button data-t="income" type="button">收入</button>
+      <button data-t="save" type="button">存钱</button>
     </div>
     <button class="icon-btn danger" id="deleteBtn" type="button" aria-label="删除这条记录" hidden>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
@@ -379,6 +403,10 @@ input{font:inherit;color:inherit}
   <div class="sb">
     <div class="amount" id="amountBox">
       <span class="cur">¥</span><span class="val ph" id="amountText">0.00</span>
+    </div>
+    <div class="save-dir" id="saveDir" hidden>
+      <button data-d="in" class="on" type="button">存入</button>
+      <button data-d="out" type="button">取出</button>
     </div>
     <div class="cats" id="cats"></div>
     <div class="meta">
@@ -460,7 +488,7 @@ input{font:inherit;color:inherit}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  var TYPES = { expense: '支出', income: '收入' };
+  var TYPES = { expense: '支出', income: '收入', save: '存钱' };
   var STORE_KEY = 'mini-ledger.v1';
   var BUDGET_KEY = 'mini-ledger.budget.v1';
   var LAST_KEY = 'mini-ledger.last.v1';
@@ -539,19 +567,21 @@ input{font:inherit;color:inherit}
   /* ================= 数据 ================= */
   function normalizeRecord(r) {
     if (!r || typeof r !== 'object') return null;
-    if (r.type !== 'expense' && r.type !== 'income') return null;
+    if (r.type !== 'expense' && r.type !== 'income' && r.type !== 'save') return null;
     if (typeof r.amount !== 'number' || !(r.amount > 0)) return null;
-    if (typeof r.cat !== 'string' || !r.cat) return null;
+    if (r.type !== 'save' && (typeof r.cat !== 'string' || !r.cat)) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return null;
-    return {
+    var out = {
       id: r.id ? String(r.id) : uid(),
       type: r.type,
-      cat: r.cat,
+      cat: r.type === 'save' ? 'save' : r.cat,
       amount: Math.round(r.amount),
       note: String(r.note || '').slice(0, 30),
       date: r.date,
       ts: Number(r.ts) || Date.now()
     };
+    if (r.type === 'save') out.dir = r.dir === 'out' ? 'out' : 'in';
+    return out;
   }
   function load() {
     try {
@@ -616,7 +646,10 @@ input{font:inherit;color:inherit}
   function renderRecords() {
     var monthRows = monthRecords();
     var exp = 0, inc = 0;
-    monthRows.forEach(function (r) { if (r.type === 'expense') exp += r.amount; else inc += r.amount; });
+    monthRows.forEach(function (r) {
+      if (r.type === 'expense') exp += r.amount;
+      else if (r.type === 'income') inc += r.amount;
+    });
     $('#sumExpense').textContent = money(exp);
     $('#sumIncome').textContent = money(inc);
     var bal = inc - exp;
@@ -637,7 +670,8 @@ input{font:inherit;color:inherit}
         if (filterType !== 'all' && r.type !== filterType) return false;
         if (!q) return true;
         var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他' };
-        var hay = (c.n + ' ' + (r.note || '') + ' ' + (r.amount / 100).toFixed(2) + ' ' + money(r.amount)).toLowerCase();
+        var label = r.type === 'save' ? (r.dir === 'out' ? '取出' : '存入') : c.n;
+        var hay = (label + ' 存钱 ' + (r.note || '') + ' ' + (r.amount / 100).toFixed(2) + ' ' + money(r.amount)).toLowerCase();
         return hay.indexOf(q) >= 0;
       });
     }
@@ -655,17 +689,24 @@ input{font:inherit;color:inherit}
 
     var daySum = {};
     shown.forEach(function (r) {
-      var d = daySum[r.date] || (daySum[r.date] = { e: 0, i: 0 });
-      if (r.type === 'expense') d.e += r.amount; else d.i += r.amount;
+      var d = daySum[r.date] || (daySum[r.date] = { e: 0, i: 0, s: 0 });
+      if (r.type === 'expense') d.e += r.amount;
+      else if (r.type === 'income') d.i += r.amount;
+      else d.s += (r.dir === 'out' ? -r.amount : r.amount);
     });
 
     var html = '';
     if (filtering) {
-      var se = 0, si = 0;
-      shown.forEach(function (r) { if (r.type === 'expense') se += r.amount; else si += r.amount; });
+      var se = 0, si = 0, sv = 0;
+      shown.forEach(function (r) {
+        if (r.type === 'expense') se += r.amount;
+        else if (r.type === 'income') si += r.amount;
+        else sv += (r.dir === 'out' ? -r.amount : r.amount);
+      });
       var bits = [shown.length + ' 笔'];
       if (se) bits.push('支出 ' + money(se));
       if (si) bits.push('收入 ' + money(si));
+      if (sv) bits.push('存钱 ' + money(sv));
       html += '<div class="result-line"><span>' + (searching ? '全部月份' : '筛选结果') + '</span><span>' + bits.join(' · ') + '</span></div>';
     }
     var cur = '';
@@ -676,13 +717,26 @@ input{font:inherit;color:inherit}
         var d = daySum[cur], sums = [];
         if (d.e) sums.push('支出 ' + money(d.e));
         if (d.i) sums.push('收入 ' + money(d.i));
+        if (d.s) sums.push('存钱 ' + money(d.s));
         html += '<div class="group"><div class="gh"><span class="d">' + fmtDate(cur) + '</span><span>' + sums.join(' · ') + '</span></div><div class="rows">';
       }
-      var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他', e: '✨' };
+      var label, icon, cls, sign;
+      if (r.type === 'save') {
+        label = r.dir === 'out' ? '取出' : '存入';
+        icon = '🐷';
+        cls = ' sav';
+        sign = r.dir === 'out' ? '-' : '+';
+      } else {
+        var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他', e: '✨' };
+        label = c.n;
+        icon = c.e;
+        cls = r.type === 'income' ? ' in' : '';
+        sign = r.type === 'income' ? '+' : '-';
+      }
       html += '<button class="row" type="button" data-id="' + r.id + '">'
-        + '<span class="ico">' + c.e + '</span>'
-        + '<span class="txt"><b>' + c.n + '</b>' + (r.note && r.note !== c.n ? '<em>' + escapeHtml(r.note) + '</em>' : '') + '</span>'
-        + '<span class="amt' + (r.type === 'income' ? ' in' : '') + '">' + (r.type === 'income' ? '+' : '-') + money(r.amount) + '</span>'
+        + '<span class="ico">' + icon + '</span>'
+        + '<span class="txt"><b>' + label + '</b>' + (r.note && r.note !== label ? '<em>' + escapeHtml(r.note) + '</em>' : '') + '</span>'
+        + '<span class="amt' + cls + '">' + sign + money(r.amount) + '</span>'
         + '</button>';
     });
     html += '</div></div>';
@@ -765,38 +819,66 @@ input{font:inherit;color:inherit}
     }).join('');
   }
 
+  function renderSavings() {
+    var net = 0, has = false;
+    data.forEach(function (r) {
+      if (r.type !== 'save') return;
+      has = true;
+      net += (r.dir === 'out' ? -r.amount : r.amount);
+    });
+    $('#savingsTotal').textContent = money(net);
+    $('#savingsSub').textContent = has ? '累计已存' : '还没开始存';
+  }
+
   function renderAll() {
     renderMonth();
     renderRecords();
+    renderSavings();
     renderBudget();
     renderStats();
     renderTrend();
   }
 
   /* ================= 记账面板 ================= */
-  function openAdd(rec) {
+  function openAdd(rec, forceType) {
     if (rec) {
-      var type = rec.type;
-      var cats = CATS[type];
-      var cat = cats.some(function (c) { return c.k === rec.cat; }) ? rec.cat : cats[0].k;
-      sheet = { mode: 'edit', id: rec.id, type: type, cat: cat, amount: centsToInput(rec.amount), note: rec.note || '', date: rec.date };
+      var isSave = rec.type === 'save';
+      var cat;
+      if (isSave) {
+        cat = 'save';
+      } else {
+        var cats = CATS[rec.type];
+        cat = cats.some(function (c) { return c.k === rec.cat; }) ? rec.cat : cats[0].k;
+      }
+      sheet = {
+        mode: 'edit', id: rec.id, type: rec.type, cat: cat,
+        dir: rec.dir === 'out' ? 'out' : 'in',
+        amount: centsToInput(rec.amount), note: rec.note || '', date: rec.date
+      };
+    } else if (forceType === 'save') {
+      sheet = { mode: 'add', id: null, type: 'save', cat: 'save', dir: 'in', amount: '', note: '', date: todayISO() };
     } else {
       var last = loadLast();
-      sheet = { mode: 'add', id: null, type: last.type, cat: last.cat, amount: '', note: '', date: todayISO() };
+      sheet = { mode: 'add', id: null, type: last.type, cat: last.cat, dir: 'in', amount: '', note: '', date: todayISO() };
     }
     $('#deleteBtn').hidden = sheet.mode === 'add';
-    $('#saveBtn').textContent = sheet.mode === 'add' ? '保存' : '保存修改';
+    updateSaveLabel();
     $('#noteInput').value = sheet.note;
     $('#dateInput').value = sheet.date;
     $('#dateInput').max = todayISO();
     $('#typeSeg').setAttribute('aria-label', sheet.mode === 'add' ? '记一笔' : '编辑记录');
     renderType();
     renderCats();
+    renderDir();
     renderAmount();
     renderDate();
     var body = $('#addSheet .sb');
     if (body) body.scrollTop = 0;
     openOverlay($('#addSheet'));
+  }
+
+  function updateSaveLabel() {
+    $('#saveBtn').textContent = sheet.mode === 'edit' ? '保存修改' : (sheet.type === 'save' ? '存一笔' : '保存');
   }
 
   function renderType() {
@@ -807,12 +889,28 @@ input{font:inherit;color:inherit}
 
   function renderCats() {
     var box = $('#cats');
+    if (sheet.type === 'save') {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
     box.className = 'cats' + (sheet.type === 'income' ? ' income' : '');
     box.innerHTML = CATS[sheet.type].map(function (c) {
       return '<button class="cat' + (sheet.cat === c.k ? ' on' : '') + '" type="button" data-cat="' + c.k + '">'
         + '<span class="ico">' + c.e + '</span><span class="nm">' + c.n + '</span>'
         + '</button>';
     }).join('');
+  }
+
+  function renderDir() {
+    var box = $('#saveDir');
+    var isSave = sheet.type === 'save';
+    box.hidden = !isSave;
+    if (!isSave) return;
+    $$('#saveDir button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.d === (sheet.dir || 'in'));
+    });
   }
 
   function typedAmount() {
@@ -882,14 +980,18 @@ input{font:inherit;color:inherit}
       if (rec) {
         rec.type = sheet.type; rec.cat = sheet.cat; rec.amount = cents;
         rec.note = note; rec.date = date;
+        if (sheet.type === 'save') rec.dir = sheet.dir === 'out' ? 'out' : 'in';
+        else delete rec.dir;
         toast('已保存');
       }
     } else {
-      data.push({ id: uid(), type: sheet.type, cat: sheet.cat, amount: cents, note: note, date: date, ts: Date.now() });
-      toast('已记一笔');
+      var item = { id: uid(), type: sheet.type, cat: sheet.cat, amount: cents, note: note, date: date, ts: Date.now() };
+      if (sheet.type === 'save') item.dir = sheet.dir === 'out' ? 'out' : 'in';
+      data.push(item);
+      toast(sheet.type === 'save' ? '已存一笔' : '已记一笔');
     }
     persist();
-    saveLast(sheet.type, sheet.cat);
+    if (sheet.type !== 'save') saveLast(sheet.type, sheet.cat);
     month = monthOf(date);
     closeOverlay($('#addSheet'));
     renderAll();
@@ -1019,7 +1121,9 @@ input{font:inherit;color:inherit}
     });
     var lines = ['日期,类型,分类,备注,金额(元)'];
     rows.forEach(function (r) {
-      var c = CAT_INDEX[r.type + ':' + r.cat] || { n: '其他' };
+      var c = r.type === 'save'
+        ? { n: (r.dir === 'out' ? '取出' : '存入') }
+        : (CAT_INDEX[r.type + ':' + r.cat] || { n: '其他' });
       var note = '"' + String(r.note || '').replace(/"/g, '""') + '"';
       lines.push([r.date, TYPES[r.type], c.n, note, (r.amount / 100).toFixed(2)].join(','));
     });
@@ -1149,14 +1253,32 @@ input{font:inherit;color:inherit}
 
   $('#typeSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-t]');
-    if (!b || b.dataset.t === sheet.type) return;
-    sheet.type = b.dataset.t;
-    if (!CATS[sheet.type].some(function (c) { return c.k === sheet.cat; })) {
-      sheet.cat = CATS[sheet.type][0].k;
+    if (!b || !sheet || b.dataset.t === sheet.type) return;
+    var t = b.dataset.t;
+    if (t === 'save') {
+      sheet.type = 'save';
+      sheet.cat = 'save';
+      sheet.dir = sheet.dir || 'in';
+    } else {
+      sheet.type = t;
+      if (!CATS[sheet.type].some(function (c) { return c.k === sheet.cat; })) {
+        sheet.cat = CATS[sheet.type][0].k;
+      }
     }
     renderType();
     renderCats();
+    renderDir();
+    updateSaveLabel();
   });
+
+  $('#saveDir').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-d]');
+    if (!b || !sheet) return;
+    sheet.dir = b.dataset.d;
+    renderDir();
+  });
+
+  $('#savingsCard').addEventListener('click', function () { openAdd(null, 'save'); });
 
   $('#cats').addEventListener('click', function (e) {
     var b = e.target.closest('.cat');
