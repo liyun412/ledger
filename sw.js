@@ -1,5 +1,5 @@
 /* 小账本 · 离线缓存（网络优先，断网时用缓存） */
-const CACHE = 'mini-ledger-v1';
+const CACHE = 'mini-ledger-v2';
 const ASSETS = [
   './',
   './index.html',
